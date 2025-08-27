@@ -1,0 +1,781 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Fever – Souvenir Timeline + Profile (GSAP)</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700&display=swap" rel="stylesheet">
+<style>
+
+  /* Fever brand accents */
+:root{
+    --bg:#0e1a2b; --bg2:#142743; --stripe1:#1a2f4f; --stripe2:#18304f;
+  --rail:#ffb100; --card:#0e203a; --line:#2a3f64; --accent:#2f8cff;
+  --green:#39d98a; --muted:#7f93b6;
+  --headerH:64px; --footerH:64px;
+  --fever-navy:#0b1a32;
+  --fever-red:#e53b3b;
+  --fever-gold:#ffb100;
+  --ach-bg: #0f2138;
+  --ach-bg-2: #0c1a2f;
+  --ach-border: #27406a;
+  --ach-glow: rgba(47,140,255,.35);
+  --ach-gold: #ffb100;
+  --ach-red: #e53b3b;
+  --ach-navy: #0b1a32;
+}
+
+/* Compact header layout */
+.profile-head.compact{
+  display:flex; align-items:center; justify-content:space-between;
+  padding:12px 14px; margin-bottom:10px;
+  background:rgba(8,16,30,.55);
+  border:1px solid #1e3254; border-radius:16px;
+  box-shadow:inset 0 18px 40px rgba(0,0,0,.22);
+}
+.pf-left{display:flex; align-items:center; gap:10px}
+.avatar.sm{width:40px; height:40px; border-radius:999px; overflow:hidden; background:#12243f; border:1px solid #2a3f64}
+.avatar.sm img{width:100%; height:100%; object-fit:cover}
+.pf-meta .handle{font-weight:700}
+.pf-meta .sub{font-size:12px; opacity:.85}
+
+/* Edit button */
+.profile__edit{
+  padding:6px 10px; font-size:12px; border-radius:999px; cursor:pointer;
+  color:#fff; background:linear-gradient(90deg,var(--fever-red),#b81f3a);
+  border:1px solid rgba(255,255,255,.15);
+  box-shadow:0 6px 16px rgba(229,59,59,.25);
+}
+.profile__edit:hover{filter:brightness(1.06)}
+
+/* Compact plan chips (unique items only) */
+.plan-chips{
+  display:flex; gap:8px; flex-wrap:wrap; margin:8px 2px 2px;
+}
+.plan-chip{
+  display:flex; align-items:center; gap:6px;
+  padding:6px 10px; border-radius:999px; font-size:12px;
+  background:#0f2138; border:1px solid #2a3f64; color:#cfe0ff;
+}
+.plan-chip .dot{width:8px; height:8px; border-radius:50%; background:#39d98a}
+
+
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(180deg,var(--bg),var(--bg2));font-family:Inter,system-ui,-apple-system,sans-serif;color:#fff}
+
+/* phone frame */
+.phone{width:min(420px,100vw);height:100dvh;margin:0 auto;position:relative;overflow:hidden;background:transparent}
+
+/* background stairs */
+.stairs{position:absolute;inset:0;background:repeating-linear-gradient(to bottom,var(--stripe1),var(--stripe1) 68px,var(--stripe2) 68px,var(--stripe2) 136px);opacity:.9;z-index:0}
+.back{
+  position:absolute; left:12px; top:12px;
+  height:40px; width:40px; border-radius:12px;
+  background:rgba(15,33,56,.6); border:1px solid #2a3f64;
+  color:#fff; font-size:18px; line-height:40px; text-align:center;
+  cursor:pointer; z-index:11;
+}
+.hidden{display:none} /* you already have this */
+
+/* header/footer chrome */
+.header{position:absolute;top:0;left:0;right:0;height:var(--headerH);display:flex;align-items:center;justify-content:space-between;padding:12px 16px;z-index:10}
+.title{font-weight:700;font-size:20px;letter-spacing:.2px}
+.logo-top{width:36px;height:36px;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#0b1a30;border:1px solid #2b3f63}
+.footer{position:absolute;bottom:0;left:0;right:0;height:calc(var(--footerH) + env(safe-area-inset-bottom));padding:10px 16px calc(10px + env(safe-area-inset-bottom)) 16px;display:flex;align-items:center;justify-content:space-between;z-index:10}
+
+/* scrims (fade as content slides under chrome) */
+.scrim--top,.scrim--bottom{position:absolute;left:0;right:0;z-index:9;pointer-events:none}
+.scrim--top{top:0;height:calc(var(--headerH) + 24px);background:linear-gradient(180deg,rgba(14,26,43,1),rgba(14,26,43,0))}
+.scrim--bottom{bottom:0;height:calc(var(--footerH) + 24px + env(safe-area-inset-bottom));background:linear-gradient(0deg,rgba(14,26,43,1),rgba(14,26,43,0))}
+
+/* timeline rail */
+.rail-wrap{position:absolute;top:calc(var(--headerH) + 20px);bottom:calc(var(--footerH) + 20px + env(safe-area-inset-bottom));left:20px;width:18px;z-index:1}
+.rail{position:absolute;left:7px;top:0;bottom:0;width:4px;background:linear-gradient(#ffc94a,#ff9f00);opacity:.6;border-radius:3px}
+.progress{position:absolute;left:7px;top:0;width:4px;height:0;background:linear-gradient(#ffd671,#ffb100);border-radius:3px}
+.flame{position:absolute;left:-1px;top:-10px;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#ffe6a3,#ff7a00 62%,#b80000 100%);box-shadow:0 0 16px rgba(255,173,40,.6)}
+
+/* stage (onboarding/timeline) */
+.stage{position:absolute;inset:calc(var(--headerH) + 6px) 12px calc(var(--footerH) + env(safe-area-inset-bottom) + 6px) 12px;overflow:visible;z-index:2;transform:translateY(0)}
+.hero-wrap{display:flex;justify-content:center;margin-top:6px;margin-bottom:8px}
+.logo-hero{width:180px;height:180px;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#0b1a30;border:2px solid #2b3f63;box-shadow:0 18px 48px rgba(0,0,0,.45)}
+
+.chat{margin-left:44px;max-width:82%;background:#fff;color:#0f2138;padding:12px 14px;border-radius:14px 14px 14px 6px;box-shadow:0 8px 30px rgba(0,0,0,.25)}
+.chat.system{background:#e7eefb}
+.options{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:12px 0 8px 44px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;min-height:116px;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;box-shadow:0 10px 28px rgba(0,0,0,.25)}
+.card h4{margin:8px 0 0;font-size:14px;font-weight:700}
+.pill{margin-top:6px;padding:6px 10px;border-radius:999px;font-size:11px;background:#1f3557;opacity:.9}
+.cta-row{display:flex;gap:10px;margin:10px 0 8px 44px}
+.btn{background:var(--accent);border:none;color:#fff;border-radius:12px;padding:12px 14px;font-weight:700;cursor:pointer}
+.btn.secondary{background:transparent;border:1px solid #3b5da1}
+.wide-row{display:flex;gap:14px;margin:10px 0 8px 44px;flex-wrap:wrap}
+.chip{padding:8px 12px;border-radius:999px;background:#1f3557;font-size:12px}
+
+.milestone{margin:12px 0 0 44px;max-width:84%;background:#0f2138;border:1px solid #2a3f64;border-radius:14px;padding:14px;box-shadow:0 10px 28px rgba(0,0,0,.25)}
+.badge{border:1px solid var(--accent);box-shadow:0 12px 32px rgba(47,140,255,.22)}
+.tiny{font-size:11px;opacity:.75;margin-top:6px}
+
+/* logo wrappers */
+.uber,.parkwhiz,.logo-top,.logo-hero{display:flex;align-items:center;justify-content:center;overflow:hidden}
+.uber img,.parkwhiz img,.logo-top img,.logo-hero img{max-width:100%;max-height:100%;object-fit:contain}
+.uber{width:64px;height:64px;border-radius:50%;background:#000}
+.parkwhiz{width:64px;height:64px;border-radius:16px;background:#0b2e52;border:1px solid #2a4b77}
+.hidden{display:none}
+
+/* PROFILE PANEL */
+.profile{position:absolute;inset:calc(var(--headerH) + 6px) 12px calc(var(--footerH) + env(safe-area-inset-bottom) + 6px) 12px;z-index:3;background:transparent;transform:translateX(110%); /* off-canvas */ }
+.profile-head{display:flex;align-items:center;gap:12px;margin:6px 0 8px 0}
+.avatar{width:48px;height:48px;border-radius:50%;background:#0b1a30;border:1px solid #2b3f63;display:flex;align-items:center;justify-content:center}
+.handle{font-weight:700}
+.sub{font-size:12px;color:var(--muted)}
+.ach-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}
+.ach{background:#0f2138;border:1px solid #2a3f64;border-radius:14px;padding:12px;min-height:92px;position:relative}
+.ach .name{font-weight:700;font-size:13px;margin-top:8px}
+.tag{position:absolute;top:8px;right:8px;font-size:10px;background:#1f3557;border-radius:999px;padding:4px 8px;opacity:.85}
+.state-earned{border-color:#2f8cff;box-shadow:0 10px 26px rgba(47,140,255,.18)}
+.state-locked{opacity:.5;filter:saturate(.6)}
+.state-progress::after{content:"•";color:#ffd671;margin-left:4px;animation:pulse 1s infinite}
+@keyframes pulse{0%{opacity:1}50%{opacity:.2}100%{opacity:1}}
+.ach .icon{font-size:24px}
+.progressbar{height:6px;background:#1c2f4d;border-radius:6px;margin-top:8px;overflow:hidden}
+.progressbar>span{display:block;height:100%;background:linear-gradient(90deg,#2f8cff,#7aa8ff)}
+.small{font-size:11px;color:var(--muted);margin-top:6px}
+.sep{height:1px;background:#21385c;margin:10px 0;border-radius:1px;opacity:.5}
+.item-card{ min-height:160px; }
+.item-card .art{
+  width:100%; height:76px; border-radius:12px;
+  background:#0b1930; border:1px solid #233a60;
+  display:flex; align-items:center; justify-content:center; overflow:hidden;
+}
+.item-card .art img{ max-width:90%; max-height:90%; object-fit:contain }
+
+/* PROFILE SCREEN */
+.profile{
+  position:absolute; inset:calc(var(--headerH) + 6px) 12px calc(var(--footerH) + env(safe-area-inset-bottom) + 6px) 12px;
+  background:linear-gradient(180deg, rgba(9,18,34,.88), rgba(10,20,38,.88));
+  backdrop-filter: blur(6px);
+  border-radius:16px;
+  z-index:11; /* above header scrims & stage */
+  overflow:auto;
+  padding:16px;
+}
+
+.profile__avatar{width:56px; height:56px; border-radius:999px; overflow:hidden; background:#12243f; border:1px solid #2a3f64; flex:0 0 auto}
+.profile__avatar img{width:100%; height:100%; object-fit:cover}
+.profile__meta{display:flex; flex-direction:column}
+.profile__name{margin:0; font-size:18px}
+.profile__role{font-size:12px; opacity:.8}
+.profile__section{margin:10px 0 8px; font-size:14px; opacity:.9}
+/* Profile header spacing */
+.profile__hero {
+  padding: 12px;
+  background: rgba(8,16,30,.55);
+  border: 1px solid #1e3254;
+  border-radius: 16px;
+  box-shadow: 0 18px 40px rgba(0,0,0,.25) inset;
+}
+
+/* PLAN SUMMARY strip (not achievements) */
+.plan-strip {
+  margin-top: 14px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.plan-pill {
+  display:flex; align-items:center; gap:8px;
+  background:#0f2138; border:1px solid #2a3f64;
+  border-radius:12px; padding:10px 12px; min-height:44px;
+  font-size:12px; color:#cfe0ff;
+}
+.plan-pill .dot {width:8px; height:8px; border-radius:50%; background:#39d98a;}
+
+/* ACHIEVEMENTS header + row */
+.ach-header { margin:18px 2px 6px; font-weight:700; opacity:.9 }
+.badges-row {
+  display:flex; gap:12px; overflow-x:auto; padding:8px 2px 2px;
+  scroll-snap-type: x mandatory;
+}
+.badge-token {
+  width:72px; min-width:72px; height:72px; border-radius:14px;
+  display:flex; align-items:center; justify-content:center;
+  background:#0f2138; border:1px solid #2a3f64; scroll-snap-align:start;
+}
+.badge-token img { width:56px; height:56px; object-fit:contain }
+
+/* push the GRID OF CARDS (detailed achievements) further down */
+.badge-grid { margin-top:16px; }
+
+/* optional: hide old “Your Achievements” subhead if you keep it elsewhere */
+.profile .sub.old-ach { display:none; }
+
+.badge-grid{
+  display:grid; grid-template-columns:1fr 1fr; gap:12px; padding-bottom:24px;
+}
+.badge-card{
+  background:#0f2138; border:1px solid #2a3f64; border-radius:14px; padding:12px;
+  box-shadow:0 10px 28px rgba(0,0,0,.25); font-weight:700;
+}
+.badge-card span{display:block; font-weight:500; font-size:11px; opacity:.75; margin-top:4px}
+
+/* ===== Achievement Cards (milestones) ===== */
+:root{
+  --ach-bg: #0f2138;
+  --ach-bg-2: #0c1a2f;
+  --ach-border: #27406a;
+  --ach-glow: rgba(47,140,255,.35);
+  --ach-gold: #ffb100;
+  --ach-red: #e53b3b;
+  --ach-navy: #0b1a32;
+}
+
+/* Base card */
+.ach{
+  position: relative;
+  background: radial-gradient(120% 120% at 30% 10%, rgba(255,255,255,.035) 0%, transparent 60%),
+              linear-gradient(180deg, var(--ach-bg), var(--ach-bg-2));
+  border: 1.5px solid var(--ach-border);
+  border-radius: 22px;                    /* more rounded = badgey */
+  padding: 14px 14px 12px;
+  box-shadow: 0 12px 28px rgba(0,0,0,.35);
+  overflow: hidden;
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease, background .18s ease;
+}
+
+/* subtle frosted halo edge */
+.ach::before{
+  content:"";
+  position:absolute; inset:-1px;
+  border-radius: inherit;
+  pointer-events:none;
+  background:
+    conic-gradient(from 220deg at 80% 0%, rgba(255,255,255,.14), rgba(255,255,255,0) 30%),
+    radial-gradient(80% 60% at 50% -10%, rgba(255,255,255,.08), transparent 60%);
+  mix-blend-mode: screen;
+  opacity:.7;
+}
+
+/* Tag chip */
+.ach .tag{
+  position:absolute; top:10px; right:10px;
+  font-size:10.5px; font-weight:700;
+  background:rgba(17,42,84,.85);
+  color:#cfe0ff;
+  border:1px solid #2a3f64;
+  border-radius:999px; padding:5px 9px;
+}
+
+/* Icon badge circle to feel like a medal */
+.ach .icon{
+  width:34px; height:34px; border-radius:50%;
+  display:grid; place-items:center;
+  background:radial-gradient(circle at 35% 35%, rgba(255,255,255,.18), rgba(255,255,255,.02) 60%),
+             #0b1a30;
+  border:1px solid #233b61;
+  box-shadow: inset 0 2px 6px rgba(0,0,0,.45);
+  margin-bottom:8px;
+  font-size:18px;
+}
+
+/* Name & meta */
+.ach .name{font-weight:800; font-size:16px; margin:4px 0 4px}
+.ach .small{font-size:12px; color:#9fb4de}
+
+/* Progress bar */
+.progressbar{
+  height:8px; background:#172a48; border-radius:999px; margin-top:8px; overflow:hidden;
+  box-shadow: inset 0 1px 2px rgba(0,0,0,.45);
+}
+.progressbar>span{
+  display:block; height:100%; width:0%;
+  background:linear-gradient(90deg, #2f8cff, #7aa8ff);
+  box-shadow: 0 0 12px rgba(47,140,255,.45);
+  border-radius:inherit;
+}
+
+/* ---------- STATES ---------- */
+
+/* EARNED = bright edge, gold inner glow */
+.ach.state-earned{
+  border-color: rgba(47,140,255,.7);
+  box-shadow:
+    0 16px 36px rgba(0,0,0,.45),
+    0 0 0 1px rgba(47,140,255,.35) inset,
+    0 0 28px var(--ach-glow);
+  background:
+    radial-gradient(90% 70% at 10% 0%, rgba(255,177,0,.12), transparent 65%),
+    linear-gradient(180deg, #0f243f, #0c1f37);
+}
+.ach.state-earned .icon{
+  border-color:#36588f;
+  background: radial-gradient(circle at 35% 35%, rgba(255,255,255,.22), rgba(255,255,255,.04) 60%), #0b233f;
+}
+.ach.state-earned .tag{
+  background: linear-gradient(90deg, var(--ach-gold), #ffc85a);
+  color:#0b1324; border:none;
+}
+
+/* LOCKED = dimmer, grayscale icon, dotted indicator */
+.ach.state-locked{
+  opacity:.72;
+  filter:saturate(.7);
+  border-color:#20365a;
+  background: linear-gradient(180deg, #0b1830, #0a1528);
+}
+.ach.state-locked .icon{ filter:grayscale(.35) opacity(.9); }
+.ach.state-locked .name{ opacity:.85; }
+
+/* IN-PROGRESS = blue edge and faint pulse */
+.ach.state-progress{
+  border-color:#3b6fe0;
+  box-shadow: 0 0 0 1px rgba(59,111,224,.35) inset, 0 0 22px rgba(59,111,224,.24);
+}
+.ach.state-progress::after{
+  content:"";
+  position:absolute; inset:-2px; border-radius:inherit;
+  box-shadow: 0 0 0 0 rgba(59,111,224,.35);
+  animation: achPulse 1.6s ease-out infinite;
+}
+@keyframes achPulse{
+  0%{ box-shadow: 0 0 0 0 rgba(59,111,224,.35); }
+  100%{ box-shadow: 0 0 0 18px rgba(59,111,224,0); }
+}
+
+/* Hover lift (desktop preview) */
+@media (hover:hover){
+  .ach:hover{ transform: translateY(-2px); box-shadow: 0 18px 42px rgba(0,0,0,.42), 0 0 30px rgba(47,140,255,.15); }
+}
+
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="stairs"></div>
+
+  <!-- header -->
+  <div class="header">
+    <button id="backBtn" class="back hidden" aria-label="Back">←</button>
+
+    <div class="title" id="headerTitle">Let’s go to a game!</div>
+    <div class="logo-top" id="logoTop"><img src="assets/fever-logo.png" alt="Fever Logo"/></div>
+  </div>
+
+  <!-- footer (optional fixed controls; keeping empty for clean capture) -->
+  <div class="footer"></div>
+
+  <!-- scrims -->
+  <div class="scrim--top"></div><div class="scrim--bottom"></div>
+
+  <!-- timeline rail -->
+  <div class="rail-wrap">
+    <div class="rail"></div>
+    <div class="progress" id="progress"></div>
+    <div class="flame" id="flame"></div>
+  </div>
+
+  <!-- STAGE: onboarding + timeline -->
+  <div class="stage" id="stage">
+    <div class="hero-wrap" id="heroWrap">
+      <div class="logo-hero" id="logoHero"><img src="assets/fever-logo.png" alt="Fever Logo"/></div>
+    </div>
+
+
+    <!-- PROFILE SCREEN (slides in over the old flow) -->
+<section id="profile" class="profile hidden">
+  <header class="profile__hero">
+    <div class="profile__avatar">
+      <!-- drop your PNG at assets/avatar.png -->
+      <img src="assets/avatar.png" alt="Fan avatar" />
+    </div>
+    <div class="profile__meta">
+      <h2 class="profile__name">Sam Taylor</h2>
+      <div class="profile__role">Playing position: <b>Superfan</b></div>
+    </div>
+  </header>
+
+ 
+  <div class="badge-grid">
+    <div class="badge-card">Ride Booked <span>Agentforce</span></div>
+    <div class="badge-card">Parking Reserved <span>Agentforce</span></div>
+    <div class="badge-card">Food Pre-Ordered <span>Ready at seat</span></div>
+    <div class="badge-card">Exclusive Merch <span>Commerce Cloud</span></div>
+    <div class="badge-card">3-Game Streak <span>1/3</span></div>
+    <!-- add more as needed -->
+  </div>
+</section>
+
+
+    <!-- STEP 1 -->
+    <div class="chat" id="c1"><b>Hello, I’m Fever Flame 👋</b> I’ll help you build your first game journey. Want me to help book your <b>ride</b> or <b>parking</b>?</div>
+    <div class="options" id="opt1">
+      <div class="card" id="rideCard">
+        <div class="uber"><img src="assets/uber-logo.png" alt="Uber Logo"/></div>
+        <h4>Uber / Lyft</h4>
+        <div class="pill">Skip the parking lot</div>
+        <button class="btn" id="rideBtn">Book ride</button>
+      </div>
+      <div class="card" id="parkCard">
+        <div class="parkwhiz"><img src="assets/parkwhiz-logo.png" alt="ParkWhiz Logo"/></div>
+        <h4>Parking (ParkWhiz)</h4>
+        <div class="pill">Reserve ahead</div>
+        <button class="btn" id="parkBtn">Reserve parking</button>
+      </div>
+    </div>
+    <div class="cta-row" id="nextRow1">
+      <button class="btn secondary" id="skip1">Skip</button>
+      <button class="btn" id="next1">Next</button>
+    </div>
+
+    <!-- STEP 2 -->
+    <div class="chat hidden" id="c2">Ok! Want me to have <b>food</b> or <b>merch</b> ready at your seat?</div>
+   <div class="wide-row hidden" id="row2">
+  <div class="card item-card" id="foodCard">
+    <div class="art"><img src="assets/pretzel.png" alt="Pretzel" /></div>
+    <h4>Food Pre-Order</h4>
+    <div class="pill">Ready at your seat</div>
+    <button class="btn secondary add" id="foodBtn" data-k="food">Add food</button>
+  </div>
+
+  <div class="card item-card" id="merchCard">
+    <div class="art"><img src="assets/jersey.png" alt="Clark #22 Jersey" /></div>
+    <h4>Stranger Things Jersey</h4>
+    <div class="pill">Exclusive Merch</div>
+    <button class="btn secondary add" id="merchBtn" data-k="merch">Add merch</button>
+  </div>
+</div>
+
+
+    <div class="cta-row hidden" id="nextRow2">
+      <button class="btn secondary" id="back2">Back</button>
+      <button class="btn" id="next2">Save plan</button>
+    </div>
+
+    <!-- STEP 3 -->
+    <div class="chat system hidden" id="c3">“Your plan is saved. This is your first souvenir!”</div>
+    <div class="milestone hidden badge" id="badge">
+      <b>🎟️ Milestone Card</b>
+      <div class="tiny">First Game Journey Planned</div>
+      <div class="tiny">Ride / Parking • Food • Merch</div>
+    </div>
+
+    <!-- Confirmations that stack into the timeline -->
+    <div class="milestone hidden" id="mRide">🚗 Ride booked <div class="tiny">Powered by Agentforce</div></div>
+    <div class="milestone hidden" id="mParking">🅿️ Parking reserved <div class="tiny">Powered by Agentforce</div></div>
+    <div class="milestone hidden" id="mFood">🌭 Food pre-ordered <div class="tiny">Ready at your seat</div></div>
+    <div class="milestone hidden" id="mMerch">👕 Merch delivery added <div class="tiny">Commerce Cloud</div></div>
+  </div>
+
+  <!-- PROFILE (slides in after badge) -->
+
+<!-- PROFILE PANEL START -->
+<section class="profile" id="profile">
+<div class="profile-head compact">
+<div class="pf-left">
+<div class="avatar sm">
+<img src="assets/profile.png" alt="User avatar"/>
+</div>
+<div class="pf-meta">
+<div class="handle">@you</div>
+<div class="sub" id="profileSub">Fever fan since today • 4 souvenirs</div>
+</div>
+</div>
+<button id="editProfile" class="profile__edit" type="button">Edit profile</button>
+</div>
+
+
+<div class="plan-chips" id="planChips">
+<!-- JS populates unique journey chips like: Ride • Food • Merch -->
+</div>
+
+
+<!-- New: Navigation row -->
+<div class="ach-header">Favorites & AMAs</div>
+<div class="badges-row" id="videoNav">
+<div class="badge-token">
+<a href="#"><img src="assets/thumb-fav1.png" alt="Favorite Clip 1"></a>
+</div>
+<div class="badge-token">
+<a href="#"><img src="assets/thumb-fav2.png" alt="Favorite Clip 2"></a>
+</div>
+<div class="badge-token">
+<a href="#"><img src="assets/thumb-ama1.png" alt="AMA Clip 1"></a>
+</div>
+<div class="badge-token">
+<a href="#"><img src="assets/thumb-ama2.png" alt="AMA Clip 2"></a>
+</div>
+</div>
+
+
+
+
+  <!-- New: Badges row (tokens). Sits ABOVE your milestone cards -->
+  <div class="ach-header">Your Achievements</div>
+  <div class="badges-row" id="badgesRow">
+    <!-- JS will fill these; static fallbacks keep layout solid -->
+    
+  </div>
+
+
+
+    <div class="ach-grid" id="achGrid">
+      <!-- Earned from plan -->
+      <div class="ach state-locked" data-key="ride">
+        <div class="tag">Logistics</div>
+        <div class="icon">🚗</div>
+        <div class="name">Ride Booked</div>
+        <div class="small">Agentforce handled your ride</div>
+      </div>
+      <div class="ach state-locked" data-key="parking">
+        <div class="tag">Logistics</div>
+        <div class="icon">🅿️</div>
+        <div class="name">Parking Reserved</div>
+        <div class="small">Agentforce reserved a spot</div>
+      </div>
+      <div class="ach state-locked" data-key="food">
+        <div class="tag">Convenience</div>
+        <div class="icon">🌭</div>
+        <div class="name">Food Pre-Ordered</div>
+        <div class="small">Ready at your seat</div>
+      </div>
+      <div class="ach state-locked" data-key="merch">
+        <div class="tag">Merch</div>
+        <div class="icon">👕</div>
+        <div class="name">Exclusive Merch</div>
+        <div class="small">Got the drop</div>
+      </div>
+
+      <!-- Streaks -->
+      <div class="ach state-locked" data-key="streak3">
+        <div class="tag">Streak</div>
+        <div class="icon">🔥</div>
+        <div class="name">3-Game Streak</div>
+        <div class="progressbar"><span style="width: 0%"></span></div>
+        <div class="small">0/3 games</div>
+      </div>
+      <div class="ach state-locked" data-key="streak5">
+        <div class="tag">Streak</div>
+        <div class="icon">🔥</div>
+        <div class="name">5-Game Streak</div>
+        <div class="progressbar"><span style="width: 0%"></span></div>
+        <div class="small">0/5 games</div>
+      </div>
+      <div class="ach state-locked" data-key="streak10">
+        <div class="tag">Streak</div>
+        <div class="icon">🔥</div>
+        <div class="name">10-Game Streak</div>
+        <div class="progressbar"><span style="width: 0%"></span></div>
+        <div class="small">0/10 games</div>
+      </div>
+
+      <!-- Special venues -->
+      <div class="ach state-locked" data-key="vr">
+        <div class="tag">Special</div>
+        <div class="icon">🕶️</div>
+        <div class="name">VR Game Attendance</div>
+        <div class="small">Attend a VR game</div>
+      </div>
+      <div class="ach state-locked" data-key="cosm">
+        <div class="tag">LA/Dallas</div>
+        <div class="icon">🌐</div>
+        <div class="name">Cosm Viewing</div>
+        <div class="small">LA/Dallas fans only</div>
+      </div>
+
+      <!-- Community / AMA -->
+      <div class="ach state-unlocked" data-key="amaAsk">
+        <div class="tag">AMA</div>
+        <div class="icon">🎤</div>
+        <div class="name">Asked a Question</div>
+        <div class="small">Submit to the team AMA</div>
+      </div>
+      <div class="ach state-locked" data-key="amaTop">
+        <div class="tag">AMA</div>
+        <div class="icon">🏅</div>
+        <div class="name">Top Fan Question</div>
+        <div class="small">Your Q was answered</div>
+      </div>
+      <div class="ach state-locked" data-key="community">
+        <div class="tag">Community</div>
+        <div class="icon">🤝</div>
+        <div class="name">Cheered a Play</div>
+        <div class="small">Liked another fan’s favorite</div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- GSAP -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/Flip.min.js"></script>
+<script>
+const q = s => document.querySelector(s);
+const qa = s => Array.from(document.querySelectorAll(s));
+const show = el => el.classList.remove('hidden');
+
+let steps = 0;
+const STEP_Y = 64;
+const panStage = () => gsap.to("#stage",{y: -steps*STEP_Y, duration:.55, ease:"power3.out"});
+
+function growProgress(px){
+  const bar = q("#progress");
+  const target = (parseFloat(getComputedStyle(bar).height)||0) + px;
+  gsap.to(bar,{height:target,duration:.6,ease:"power3.out"});
+}
+
+function sparkle(el, n=20){
+  const rect = el.getBoundingClientRect();
+  for(let i=0;i<n;i++){
+    const s = document.createElement("div");
+    Object.assign(s.style,{position:"fixed",left:(rect.left+rect.width/2)+"px",top:(rect.top+16)+"px",
+      width:"6px",height:"6px",borderRadius:"2px",background:`hsl(${200+Math.random()*50} 90% 60%)`,
+      zIndex:999,pointerEvents:"none"});
+    document.body.appendChild(s);
+    gsap.to(s,{x:gsap.utils.random(-120,140),y:gsap.utils.random(-60,100),rotation:gsap.utils.random(0,360),
+      scale:gsap.utils.random(.6,1.2),opacity:0,duration:gsap.utils.random(.7,1.2),ease:"power2.out",
+      onComplete:()=>s.remove()});
+  }
+}
+
+/* Intro anims */
+gsap.from("#logoHero",{scale:.85,opacity:0,duration:.5,ease:"power2.out"});
+gsap.from("#c1",{y:18,opacity:0,duration:.45,delay:.05});
+gsap.from("#opt1 .card",{y:24,opacity:0,stagger:.06,duration:.45,delay:.1});
+
+/* STEP 1 buttons */
+q("#rideBtn").addEventListener("click", ()=>{
+  const b = q("#rideBtn"); b.textContent="Ride booked ✓"; b.disabled=true;
+  show(q("#mRide")); gsap.from("#mRide",{y:30,opacity:0,duration:.45});
+  growProgress(80);
+});
+q("#parkBtn").addEventListener("click", ()=>{
+  const b = q("#parkBtn"); b.textContent="Parking reserved ✓"; b.disabled=true;
+  show(q("#mParking")); gsap.from("#mParking",{y:30,opacity:0,duration:.45});
+  growProgress(80);
+});
+
+function goToFoodMerch(){
+  const state = Flip.getState("#logoHero");
+  q("#logoTop").innerHTML = q("#logoHero").innerHTML;
+  q("#heroWrap").style.display="none";
+  Flip.from(state,{duration:.6,ease:"power3.inOut"});
+
+  gsap.to("#c1,#opt1,#nextRow1",{y:-14,opacity:0,duration:.3,stagger:.05,onComplete:()=>{q("#opt1").style.display="none";q("#nextRow1").style.display="none";}});
+  show(q("#c2")); gsap.from("#c2",{y:18,opacity:0,duration:.45,delay:.1});
+  show(q("#row2")); gsap.from("#row2",{y:18,opacity:0,duration:.45,delay:.15});
+  show(q("#nextRow2")); gsap.from("#nextRow2",{y:18,opacity:0,duration:.45,delay:.2});
+  steps++; panStage();
+}
+q("#next1").addEventListener("click", goToFoodMerch);
+q("#skip1").addEventListener("click", goToFoodMerch);
+q("#back2").addEventListener("click", ()=>location.reload());
+
+/* STEP 2 buttons */
+q("#foodBtn").addEventListener("click", ()=>{
+  const b = q("#foodBtn"); b.textContent="Added ✓"; b.disabled=true;
+  show(q("#mFood")); gsap.from("#mFood",{y:30,opacity:0,duration:.45});
+  growProgress(60);
+});
+q("#merchBtn").addEventListener("click", ()=>{
+  const b = q("#merchBtn"); b.textContent="Added ✓"; b.disabled=true;
+  show(q("#mMerch")); gsap.from("#mMerch",{y:30,opacity:0,duration:.45});
+  growProgress(60);
+});
+
+
+
+//   function showProfile(){
+//   // fade stage away & disable it
+//   gsap.to("#stage", {
+//     y:"-=24",
+//     autoAlpha:0,   // sets opacity to 0 and pointer-events:none
+//     duration:.35,
+//     ease:"power2.out",
+//     onComplete:()=>{
+//       q("#stage").style.display = "none"; // fully remove from layout
+//     }
+//   });
+
+//   // bring in profile cleanly
+//   const p = q("#profile");
+//   p.classList.remove("hidden");
+//   gsap.fromTo(p,
+//     {y:12, autoAlpha:0, scale:.995},
+//     {y:0, autoAlpha:1, scale:1, duration:.45, ease:"power3.out"}
+//   );
+
+//   // also update the header title
+//   q(".title").textContent = "Your Profile";
+// }
+
+  // FINALIZE PLAN -> badge, then profile
+  document.querySelector("#next2").addEventListener("click", ()=>{
+    document.querySelector("#c3").classList.remove("hidden");
+    gsap.from("#c3",{y:18,opacity:0,duration:.45});
+
+    setTimeout(()=>{
+      document.querySelector("#badge").classList.remove("hidden");
+      gsap.from("#badge",{y:-20,opacity:0,scale:.92,duration:.5,ease:"back.out(1.6)"});
+      // optional: confetti("#badge", 26);
+      // short beat, then show profile
+      setTimeout(showProfile, 550);
+    }, 250);
+  });
+
+
+  function finalizePlan() {
+  show(q("#c3"));
+  gsap.from("#c3",{y:18,opacity:0,duration:.45});
+
+  setTimeout(()=>{
+    show(q("#badge"));
+    gsap.from("#badge",{y:-20,opacity:0,scale:.92,duration:.5,ease:"back.out(1.6)"});
+    sparkle(q("#badge"), 26);
+    growProgress(120);
+    setTimeout(showProfile, 550);  // slide to Profile
+  },250);
+}
+
+
+
+/* PROFILE: build earned/locked states from what user picked */
+function showProfile(){
+  q("#headerTitle").textContent = "Your Profile";
+  // compute souvenir count and earned keys
+  const earned = [];
+  if(!q("#rideBtn").disabled){} else earned.push("ride");
+  if(!q("#parkBtn").disabled){} else earned.push("parking");
+  if(!q("#foodBtn").disabled){} else earned.push("food");
+  if(!q("#merchBtn").disabled){} else earned.push("merch");
+
+  // update subtitle
+  q("#profileSub").textContent = `Fever fan since May 12 2025 • ${1 + earned.length} souvenirs`;
+
+  // apply states to achievements
+  qa(".ach").forEach(a=>{
+    const key = a.dataset.key;
+    a.classList.remove("state-locked","state-earned","state-progress");
+    if(earned.includes(key)){
+      a.classList.add("state-earned");
+    }else{
+      // demo: mark first streak as in-progress if any item earned
+      if((key==="streak3") && earned.length>0){
+        a.classList.add("state-progress");
+        const bar = a.querySelector(".progressbar > span");
+        if(bar){ gsap.to(bar,{width:"33%",duration:.7,ease:"power3.out"}); a.querySelector(".small").textContent = "1/3 games"; }
+      }else{
+        a.classList.add("state-locked");
+      }
+    }
+  });
+
+  // slide profile panel in
+  gsap.to("#profile",{xPercent:-110,duration:.55,ease:"power3.inOut",onStart:()=>{q("#profile").style.transform="translateX(0)";}});
+  // reveal cards with a stagger
+  gsap.from("#profile .profile-head",{y:16,opacity:0,duration:.4,delay:.05});
+  gsap.from("#profile .ach",{y:18,opacity:0,stagger:.05,duration:.4,delay:.12});
+}
+</script>
+</body>
+</html>
+
+

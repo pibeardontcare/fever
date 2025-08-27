@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Fever – Content Gallery</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:#0e1a2b; --bg2:#142743; --stripe1:#1a2f4f; --stripe2:#18304f;
+      --rail:#ffb100; --card:#0e203a; --line:#2a3f64; --accent:#2f8cff;
+      --headerH:64px; --footerH:64px;
+    }
+    * { box-sizing: border-box }
+    body {
+      margin: 0;
+      background: linear-gradient(180deg, var(--bg), var(--bg2));
+      font-family: Inter, system-ui, sans-serif;
+      color: #fff;
+    }
+    .phone {
+      width: min(420px, 100vw);
+      height: 100dvh;
+      margin: 0 auto;
+      position: relative;
+      overflow: hidden;
+    }
+    .stairs {
+      position: absolute; inset: 0;
+      background: repeating-linear-gradient(to bottom, var(--stripe1), var(--stripe1) 68px, var(--stripe2) 68px, var(--stripe2) 136px);
+      opacity: 0.9;
+      z-index: 0;
+    }
+    .header {
+      position: absolute; inset: auto 0 auto 0; top: 0; height: var(--headerH);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 16px; z-index: 10;
+    }
+    .logo-top {
+      width: 36px; height: 36px; border-radius: 50%; overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
+      background: #0b1a30; border: 1px solid #2b3f63;
+    }
+    .title {
+      font-weight: 700; font-size: 20px; letter-spacing: 0.2px;
+    }
+    .stage {
+      position: absolute; inset: var(--headerH) 0 0 0;
+      padding: 80px 16px 80px;
+      overflow-y: auto;
+      z-index: 2;
+    }
+    .video-block {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 18px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.25);
+    }
+    .thumbnail {
+      width: 100%;
+      height: auto;
+      border-radius: 8px;
+      margin-bottom: 8px;
+    }
+    .video-title {
+      font-weight: 700;
+      margin: 6px 0 4px;
+    }
+    .video-meta {
+      font-size: 12px;
+      opacity: 0.8;
+      margin-bottom: 8px;
+    }
+    .comment-box {
+      margin-top: 8px;
+    }
+    .comment-box textarea {
+      width: 100%;
+      padding: 8px;
+      font-family: inherit;
+      border-radius: 8px;
+      border: 1px solid #2a3f64;
+      background: #12243f;
+      color: #fff;
+      resize: none;
+    }
+    .headline {
+      font-weight: 700;
+      font-size: 14px;
+      margin: 4px 0;
+      opacity: 0.9;
+    }
+    .subhead {
+      font-size: 13px;
+      color: #cfe0ff;
+      margin-bottom: 12px;
+      opacity: 0.85;
+    }
+
+    .next-game-block {
+  background: #1c2e4f;
+  padding: 20px 16px;
+  border-radius: 16px;
+  margin-bottom: 24px;
+  text-align: center;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+}
+.next-game-headline {
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 8px;
+  color: #ffb100;
+}
+.cta-button {
+  margin-top: 12px;
+  background: var(--rail);
+  color: #000;
+  border: none;
+  border-radius: 10px;
+  padding: 12px 16px;
+  font-weight: 700;
+  font-size: 16px;
+  cursor: pointer;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+  transition: background 0.2s;
+}
+.cta-button:hover {
+  background: #ffd14a;
+}
+
+  </style>
+</head>
+<body>
+<div class="phone">
+  <div class="stairs"></div>
+
+  <div class="header">
+    <div class="title">Top Content</div>
+    <div class="logo-top"><img src="assets/fever-logo.png" alt="Fever Logo" width="28" /></div>
+  </div>
+
+  <div class="stage">
+
+    <div class="next-game-block">
+    <div class="next-game-headline">📺 Watch the next game live</div>
+    <div class="subhead">Aug 29 • vs LA @ Crypto.com Arena<br>Streaming on ESPN, NBC & Disney+</div>
+    <button class="cta-button">🔥 Remind Me & Order Pizza</button>
+  </div>
+    
+    
+
+    <div class="headline" id="favoriteHeadline">Fan’s favorite clip of the week</div>
+
+    <div class="video-block">
+      <img class="thumbnail" src="assets/thumb-ama2.png" alt="Game winner thumbnail">
+      <div class="video-title"> Game-Winner vs Liberty</div>
+      <div class="video-meta">234k views • 1.2k Cheers</div>
+      <div class="comment-box">
+        <textarea rows="3" placeholder="Leave a comment..."></textarea>
+      </div>
+    </div>
+
+    <div class="video-block">
+      <img class="thumbnail" src="assets/thumb-ama1.png" alt="AMA thumbnail">
+      <div class="video-title">🎤 Player AMA</div>
+      <div class="video-meta">190k views • 980 Cheers</div>
+      <div class="comment-box">
+        <textarea rows="3" placeholder="Leave a comment..."></textarea>
+      </div>
+    </div>
+
+    <div class="video-block">
+      <img class="thumbnail" src="assets/thumb-fav1.png" alt="Highlight reel thumbnail">
+      <div class="video-title">🔥 Highlight Reel</div>
+      <div class="video-meta">120k views • 640 Cheers</div>
+      <div class="comment-box">
+        <textarea rows="3" placeholder="Leave a comment..."></textarea>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const name = localStorage.getItem("fanName") || "Fan";
+  document.getElementById("favoriteHeadline").textContent = `${name}'s favorite clip of the week`;
+</script>
+</body>
+</html>
